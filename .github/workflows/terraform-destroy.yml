@@ -1,0 +1,29 @@
+name: Terraform Destroy
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  destroy:
+    runs-on: ubuntu-latest
+    environment: destruction-approval # Manual approval environment
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: us-east-1
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.14.3
+      - name: Terraform Init
+        run: terraform init
+        working-directory: envs/dev
+      - name: Terraform Destroy
+        run: terraform destroy -auto-approve
+        working-directory: envs/dev
